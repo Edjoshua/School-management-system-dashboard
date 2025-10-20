@@ -40,6 +40,8 @@ const App = () => (
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/authentication" element={<Authentication />} />
+          <Route path="/login" element={<Authentication />} />
+          <Route path="/signup" element={<Authentication />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
