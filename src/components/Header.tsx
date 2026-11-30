@@ -1,6 +1,7 @@
 import { Search, Bell, Maximize2, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import jocelynAvatar from "@/assets/jocelyn-avatar.jpg";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,8 +50,11 @@ const Header = () => {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center gap-2 h-auto py-1 px-2">
                 <img
-                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=Jocelyn"
-                  alt="Profile"
+                  src={jocelynAvatar}
+                  alt="Jocelyn Cal"
+                  loading="lazy"
+                  width={816}
+                  height={816}
                   className="w-10 h-10 rounded-full"
                 />
                 <div className="text-left">
