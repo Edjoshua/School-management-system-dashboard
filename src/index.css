@@ -52,6 +52,11 @@ All colors MUST be HSL.
     --chart-3: 25 85% 60%;
     --chart-4: 172 60% 45%;
     --chart-5: 0 0% 70%;
+
+    --hero-overlay: 172 85% 23%;
+    --hero-cta-foreground: 172 85% 23%;
+    --tag-bg: 172 30% 92%;
+    --tag-text: 172 85% 23%;
   }
 
   .dark {
