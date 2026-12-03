@@ -1,143 +1,202 @@
-import { NavLink } from "react-router-dom";
+import { useEffect, type ReactNode, type Dispatch, type SetStateAction } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
-  FileText,
-  Users,
-  BookOpen,
-  Layers,
-  Receipt,
-  Calendar,
   ClipboardList,
+  Presentation,
+  Building2,
+  AlignLeft,
+  Receipt,
+  Bus,
+  FileCheck,
   CalendarDays,
-  Clock,
-  FileEdit,
+  CalendarClock,
+  BookOpen,
   Settings,
   Lock,
   ChevronRight,
   Menu,
   X,
-} from "lucide-react";
-import { Button } from "./ui/button";
-import { cn } from "@/lib/utils";
+  type LucideIcon,
+} from 'lucide-react'
 
-const menuItems = [
-  { title: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { title: "Results", icon: FileText, path: "/results" },
-  { title: "Teachers", icon: Users, path: "/teachers" },
-  { title: "Homework", icon: BookOpen, path: "/homework" },
-  { title: "Subjects", icon: Layers, path: "/subjects" },
-  { title: "Invoices", icon: Receipt, path: "/invoices" },
-  { title: "Holiday", icon: Calendar, path: "/holiday" },
-  { title: "Exam list", icon: ClipboardList, path: "/exam-list" },
-  { title: "Events", icon: CalendarDays, path: "/events" },
-  { title: "Time Table", icon: Clock, path: "/timetable" },
-  { title: "Blogs", icon: FileEdit, path: "/blogs" },
-  { title: "Settings", icon: Settings, path: "/settings" },
-];
-
-interface SidebarProps {
-  open?: boolean;
-  onClose?: () => void;
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+interface SidebarTriggerProps {
+  open: boolean
+  onToggle: () => void
+  className?: string
 }
 
-const Sidebar = ({ open = false, onClose }: SidebarProps) => {
+export const SidebarTrigger = ({ open, onToggle, className }: SidebarTriggerProps) => {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className={cn('lg:hidden shrink-0', className)}
+      onClick={onToggle}
+      aria-label={open ? 'Close menu' : 'Open menu'}
+      aria-expanded={open}
+      aria-controls="app-sidebar"
+    >
+      <Menu className="h-5 w-5" />
+    </Button>
+  )
+}
+
+interface NavItem {
+  title: string
+  icon: LucideIcon
+  path: string
+}
+
+const menuItems: NavItem[] = [
+  { title: 'Dashboard', icon: LayoutDashboard, path: '/' },
+  { title: 'Results', icon: ClipboardList, path: '/results' },
+  { title: 'Teachers', icon: Presentation, path: '/teachers' },
+  { title: 'Homework', icon: Building2, path: '/homework' },
+  { title: 'Subjects', icon: AlignLeft, path: '/subjects' },
+  { title: 'Invoices', icon: Receipt, path: '/invoices' },
+  { title: 'Holiday', icon: Bus, path: '/holiday' },
+  { title: 'Exam list', icon: FileCheck, path: '/exam-list' },
+  { title: 'Events', icon: CalendarDays, path: '/events' },
+  { title: 'Time Table', icon: CalendarClock, path: '/timetable' },
+  { title: 'Blogs', icon: BookOpen, path: '/blogs' },
+  { title: 'Settings', icon: Settings, path: '/settings' },
+]
+
+interface SidebarLinkProps {
+  item: NavItem
+  active: boolean
+  onNavigate: () => void
+  trailing?: ReactNode
+}
+
+const SidebarLink = ({ item, active, onNavigate, trailing }: SidebarLinkProps) => (
+  <Link
+    to={item.path}
+    onClick={onNavigate}
+    aria-current={active ? 'page' : undefined}
+    className={cn(
+      'flex h-[49px] w-full items-center gap-7 rounded-r-xl pr-4 text-[15px] transition-colors duration-200',
+      active
+        ? 'bg-[#0F766E] pl-[53px] font-medium text-white'
+        : 'pl-[18px] text-gray-500 hover:bg-gray-100 hover:text-gray-700',
+    )}
+  >
+    <item.icon className="h-5 w-5 shrink-0" />
+    <span className="truncate">{item.title}</span>
+    {trailing}
+  </Link>
+)
+
+interface SidebarProps {
+  open: boolean
+  setOpen: Dispatch<SetStateAction<boolean>>
+  activeItem?: string
+  className?: string
+}
+
+const Sidebar = ({ open, setOpen, activeItem, className }: SidebarProps) => {
+  const { pathname } = useLocation()
+  const currentPath = activeItem ?? pathname
+
+  const isActive = (path: string) =>
+    path === '/' ? currentPath === '/' : currentPath === path || currentPath.startsWith(`${path}/`)
+  const closeDrawer = () => setOpen(false)
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+
+    const mql = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setOpen(false)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    mql.addEventListener('change', onChange)
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      mql.removeEventListener('change', onChange)
+    }
+  }, [setOpen])
+
+  useEffect(() => {
+    if (!open) return
+    if (!window.matchMedia('(max-width: 1023px)').matches) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [open])
+
   return (
     <>
-      {/* Dark backdrop behind the drawer (small screens only) */}
+      {/* Backdrop */}
       <div
-        onClick={onClose}
+        onClick={closeDrawer}
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-50 bg-black/50 transition-opacity duration-300 lg:hidden",
-          open ? "opacity-100" : "pointer-events-none opacity-0"
+          'fixed inset-0 z-50 bg-black/50 transition-opacity duration-300 lg:hidden',
+          open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />
 
       <aside
+        id="app-sidebar"
         className={cn(
-          "h-screen w-64 bg-primary flex flex-col shrink-0",
-          // Small screens: slide-out drawer
-          "fixed top-0 left-0 z-[60] transition-transform duration-300 ease-in-out",
-          open ? "translate-x-0" : "-translate-x-full",
-          "lg:sticky lg:z-auto lg:translate-x-0"
+          'flex h-screen w-[229px] pr-2 shrink-0 flex-col bg-white',
+          'fixed left-0 top-0 z-[60] shadow-xl transition-[transform,visibility] duration-300 ease-in-out',
+          open ? 'translate-x-0' : 'invisible -translate-x-full',
+          'lg:visible lg:sticky lg:z-auto lg:translate-x-0 lg:border-r lg:border-gray-200 lg:shadow-none',
+          className,
         )}
       >
-        <div className="p-6 border-b border-sidebar-border flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-sidebar-foreground tracking-wider">
-            DASHBOARD
-          </h1>
-          {/* Close button (small screens only) */}
-           <Button
-    variant="ghost"
-    size="icon"
-    className="lg:hidden shrink-0"
-    // onClick={onMenuClick}
-    aria-label="Open menu"
-  >
-    <Menu className="w-5 h-5" />
-  </Button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close menu"
-            className="lg:hidden rounded-lg p-1.5 text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={closeDrawer}
+          aria-label="Close menu"
+          className="absolute right-3 top-3 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 lg:hidden"
+        >
+          <X className="h-5 w-5" />
+        </button>
 
-        <nav className="flex-1 overflow-y-auto py-4">
-          <div className="px-4 mb-2">
-            <p className="text-xs font-medium text-sidebar-foreground/60 uppercase tracking-wider">
-              Main Menu
-            </p>
-          </div>
+        <nav aria-label="Sidebar" className="flex-1 overflow-y-auto pb-6 pt-8">
+          <p className="mb-3 px-[18px] text-sm tracking-wide text-gray-400">Main Menu</p>
 
-          <ul className="space-y-1 px-3">
+          <ul>
             {menuItems.map((item) => (
               <li key={item.path}>
-                <NavLink
-                  to={item.path}
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground transition-all duration-200",
-                      isActive
-                        ? "bg-sidebar-accent font-medium"
-                        : "hover:bg-sidebar-accent/50"
-                    )
-                  }
-                >
-                  <item.icon className="w-5 h-5" />
-                  <span className="text-sm">{item.title}</span>
-                </NavLink>
+                <SidebarLink item={item} active={isActive(item.path)} onNavigate={closeDrawer} />
               </li>
             ))}
           </ul>
 
-          <div className="px-4 mt-6 mb-2">
-            <p className="text-xs font-medium text-sidebar-foreground/60 uppercase tracking-wider">
-              Pages
-            </p>
-          </div>
+          <p className="mb-3 mt-8 px-[18px] text-sm tracking-wide text-gray-400">Pages</p>
 
-          <ul className="space-y-1 px-3">
+          <ul>
             <li>
-              <NavLink
-                to="/authentication"
-                onClick={onClose}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent/50 transition-all duration-200"
-              >
-                <Lock className="w-5 h-5" />
-                <span className="text-sm">Authentication</span>
-                <ChevronRight className="w-4 h-4 ml-auto" />
-              </NavLink>
+              <SidebarLink
+                item={{
+                  title: 'Authentication',
+                  icon: Lock,
+                  path: '/authentication',
+                }}
+                active={isActive('/authentication')}
+                onNavigate={closeDrawer}
+                trailing={<ChevronRight className="ml-auto h-4 w-4 shrink-0" />}
+              />
             </li>
           </ul>
         </nav>
       </aside>
     </>
-  );
-};
+  )
+}
 
-export default Sidebar;
+export default Sidebar
