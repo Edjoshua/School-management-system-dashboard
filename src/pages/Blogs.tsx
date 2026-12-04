@@ -1,8 +1,8 @@
-import HeroSection from "@/blog-components/HeroSection";
-import ArticleCard from "@/blog-components/ArticleCard";
-import TestimonialCard from "@/blog-components/TestimonialCard";
-import RecentPost from "@/blog-components/RecentPost";
-import Footer from "@/blog-components/Footer";
+import HeroSection from "@/components/School-Management-system-blog/HeroSection";
+import ArticleCard from "@/components/School-Management-system-blog/ArticleCard";
+import TestimonialCard from "@/components/School-Management-system-blog/TestimonialCard";
+import RecentPost from "@/components/School-Management-system-blog/RecentPost";
+import Footer from "@/components/School-Management-system-blog/Footer";
 
 const articles = [
 	{
